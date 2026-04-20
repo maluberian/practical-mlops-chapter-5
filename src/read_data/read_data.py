@@ -1,4 +1,4 @@
-from minio import Minio
+import boto3
 import pandas as pd
 import os
 import argparse
@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 def get_data(
-    minio_host: str,
+    seaweedfs_host: str,
     access_key: str,
     secret_key: str,
     bucket_name: str,
@@ -17,17 +17,15 @@ def get_data(
     Downloads a file from Minio, reads it as a DataFrame, and saves it as a parquet file.
 
     Args:
-        minio_host (str): Minio host URL.
-        access_key (str): Minio access key.
-        secret_key (str): Minio secret key.
-        bucket_name (str): Minio bucket name.
+        seaweedfs_host (str): SeaweedFS host URL.
+        access_key (str): SeaweedFS access key.
+        secret_key (str): SeaweedFS secret key.
+        bucket_name (str): SeaweedFS bucket name.
         file_name (str): File name to download.
         data_output_path (str): Path to save the output Dataset.
     """
-    # Initialize Minio client
-    client = Minio(
-        endpoint=minio_host, access_key=access_key, secret_key=secret_key, secure=False
-    )
+    # Initialize SeaweedFS client
+    client = boto3.client('s3', aws_access_key_id=access_key, aws_secret_access_key=secret_key, region_name='us-east-1', endpoint_url=seaweedfs_host)
 
     # Ensure the file will be downloaded to a temp directory
     local_temp_file = os.path.join("/tmp", file_name)
@@ -51,17 +49,17 @@ def get_data(
 def main():
     # Set up argument parsing
     parser = argparse.ArgumentParser(
-        description="Download data from Minio and save as a Dataset."
+        description="Download data from SeaweedFS and save as a Dataset."
     )
-    parser.add_argument("--minio_host", type=str, required=True, help="Minio host URL")
+    parser.add_argument("-seaweedfs_host", type=str, required=True, help="SeaweedFS host URL")
     parser.add_argument(
-        "--access_key", type=str, required=True, help="Minio access key"
-    )
-    parser.add_argument(
-        "--secret_key", type=str, required=True, help="Minio secret key"
+        "--access_key", type=str, required=True, help="SeaweedFS access key"
     )
     parser.add_argument(
-        "--bucket_name", type=str, required=True, help="Minio bucket name"
+        "--secret_key", type=str, required=True, help="SeaweedFS secret key"
+    )
+    parser.add_argument(
+        "--bucket_name", type=str, required=True, help="SeaweedFS bucket name"
     )
     parser.add_argument(
         "--file_name", type=str, required=True, help="File name to download"
@@ -77,7 +75,7 @@ def main():
 
     # Call the get_data function with parsed arguments
     get_data(
-        minio_host=args.minio_host,
+        seaweedfs_host=args.seaweedfs_host,
         access_key=args.access_key,
         secret_key=args.secret_key,
         bucket_name=args.bucket_name,
