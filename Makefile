@@ -31,7 +31,7 @@ build:
 		IMAGE_NAME=$$(yq eval '.implementation.container.image' $$file | grep -v "null" | sed 's/:latest//'); \
 		if [ -n "$$IMAGE_NAME" ]; then \
 			echo "Building $$IMAGE_NAME"; \
-			docker build -t $$IMAGE_NAME:latest -f Dockerfile .; \
+			docker buildx build --platform linux/amd64,linux/arm64 -t $$IMAGE_NAME:latest -f Dockerfile .; \
 		fi \
 	done
 
@@ -53,7 +53,7 @@ build-%:
 	@IMAGE_NAME=$$(find $(COMPONENTS_DIR) -type f \( -name "*.yaml" -o -name "*.yml" \) -exec yq eval '.implementation.container.image' {} \; | grep "$*" | sed 's/:latest//'); \
 	if [ -n "$$IMAGE_NAME" ]; then \
 		echo "Building image: $$IMAGE_NAME"; \
-		docker build -t $$IMAGE_NAME:latest -f Dockerfile .; \
+		docker buildx build --platform linux/amd64,linux/arm64 -t $$IMAGE_NAME:latest -f Dockerfile .; \
 	else \
 		echo "No image found matching $*"; \
 		exit 1; \

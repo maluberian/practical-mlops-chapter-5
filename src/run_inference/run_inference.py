@@ -8,7 +8,7 @@ import os
 
 
 def perform_inference(
-    minio_host: str,
+    seaweedfs_host: str,
     access_key: str,
     secret_key: str,
     model_name: str,
@@ -20,10 +20,10 @@ def perform_inference(
 ):
     os.environ["AWS_ACCESS_KEY_ID"] = access_key
     os.environ["AWS_SECRET_ACCESS_KEY"] = secret_key
-    if not minio_host.startswith("http"):
-        os.environ["AWS_ENDPOINT_URL"] = "http://" + minio_host
+    if not seaweedfs_host.startswith("http"):
+        os.environ["AWS_ENDPOINT_URL"] = "http://" + seaweedfs_host
     else:
-        os.environ["AWS_ENDPOINT_URL"] = minio_host
+        os.environ["AWS_ENDPOINT_URL"] = seaweedfs_host
     mlflow.set_tracking_uri(mlflow_host)
     mlflow_client = MlflowClient(mlflow_host)
     model_run_id = None
@@ -75,12 +75,12 @@ def main():
     parser = argparse.ArgumentParser(
         description="Run inference using a specified model."
     )
-    parser.add_argument("--minio_host", type=str, required=True, help="Minio host URL")
+    parser.add_argument("--seaweedfs_host", type=str, required=True, help="SeaweedFS host URL")
     parser.add_argument(
-        "--access_key", type=str, required=True, help="Minio access key"
+        "--access_key", type=str, required=True, help="SeaweedFS access key"
     )
     parser.add_argument(
-        "--secret_key", type=str, required=True, help="Minio secret key"
+        "--secret_key", type=str, required=True, help="SeaweedFS secret key"
     )
     parser.add_argument("--model_name", required=True, help="Name of the model.")
     parser.add_argument(
@@ -104,7 +104,7 @@ def main():
     args = parser.parse_args()
 
     perform_inference(
-        minio_host=args.minio_host,
+        seaweedfs_host=args.seaweedfs_host,
         access_key=args.access_key,
         secret_key=args.secret_key,
         model_name=args.model_name,

@@ -1,34 +1,34 @@
-name: Write Data To Minio
-description: Writes data back to MinIO
+name: Write Data To SeaweedFS
+description: Writes data back to SeaweedFS
 inputs:
-  - name: minio_host
+  - name: seaweedfs_host
     type: STRING
-    description: The MinIO host address.
+    description: The SeaweedFS host address.
   - name: access_key
     type: STRING
-    description: Access key for MinIO.
+    description: Access key for SeaweedFS.
   - name: secret_key
     type: STRING
-    description: Secret key for MinIO.
+    description: Secret key for SeaweedFS.
   - name: bucket_name
     type: STRING
-    description: Name of the bucket in MinIO.
+    description: Name of the bucket in SeaweedFS.
   - name: file_name
     type: STRING
-    description: Name of the file to write to MinIO.
+    description: Name of the file to write to SeaweedFS.
   - name: input_data
     type: Artifact  # Updated for KFP v2
     description: Path to the input data file.
 
 implementation:
   container:
-    image: 'varunmallya/write-minio-data:latest'
+    image: 'varunmallya/write-seaweedfs-data:latest'
     command:
       - python3
       - /app/src/write_data/write_data.py
     args:
-      - --minio_host
-      - {inputValue: minio_host}
+      - --seaweedfs_host
+      - {inputValue: seaweedfs_host}
       - --access_key
       - {inputValue: access_key}
       - --secret_key

@@ -1,4 +1,4 @@
-from minio import Minio
+import boto3
 import pandas as pd  # Updated imports for KFP v2
 import argparse
 

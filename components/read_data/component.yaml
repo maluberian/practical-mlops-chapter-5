@@ -1,33 +1,33 @@
-name: Read Data From Minio
-description: Fetches data from MinIO and outputs as a Dataset.
+name: Read Data From SeaweedFS
+description: Fetches data from SeaweedFS and outputs as a Dataset.
 inputs:    
-- name: minio_host
+- name: seaweedfs_host
   type: String
-  description: MinIO host URL.
+  description: SeaweedFS host URL.
 - name: access_key
   type: String
-  description: MinIO access key.
+  description: SeaweedFS access key.
 - name: secret_key
   type: String
-  description: MinIO secret key.
+  description: SeaweedFS secret key.
 - name: bucket_name
   type: String
-  description: Name of the MinIO bucket.
+  description: Name of the SeaweedFS bucket.
 - name: file_name
   type: String
-  description: Name of the file to fetch from MinIO.
+  description: Name of the file to fetch from SeaweedFS.
 outputs:    
 - name: data_output
   type: Dataset
   description: Output dataset artifact.
 implementation:
   container:
-    image: 'varunmallya/read-minio-data:latest'
+    image: '192.168.90.10:5000/read-seaweedfs-data:latest'
     command:
     - python3
     - /app/src/read_data/read_data.py
     - --minio_host
-    - {inputValue: minio_host}
+    - {inputValue: seaweedfs_host}
     - --access_key
     - {inputValue: access_key}
     - --secret_key

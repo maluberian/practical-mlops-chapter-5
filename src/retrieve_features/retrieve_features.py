@@ -1,3 +1,4 @@
+import boto3
 from feast import FeatureStore
 import pandas as pd
 from pathlib import Path
@@ -9,21 +10,21 @@ import os
 
 
 def init_feature_store(
-    minio_host: str, access_key: str, secret_key: str, bucket_name: str, file_name: str
+    seaweedfs_host: str, access_key: str, secret_key: str, bucket_name: str, file_name: str
 ) -> FeatureStore:
     # Download the content of the feature_store.yaml from the GCS bucket
-    client = Minio(
-        minio_host, access_key=access_key, secret_key=secret_key, secure=False
-    )
+    client = boto3.client("s3", endpoint_url=seaweedfs_host, aws_access_key_id=access_key, aws_secret_access_key=secret_key)
+    rsp = client.get_object(Bucket=bucket_name, Key=file_name)
+
     client.fget_object(bucket_name, file_name, "feature_store.yaml")
     config_path = Path("./") / "feature_store.yaml"
     try:
-        print("http://" + minio_host)
+        print("http://" + seaweedfs_host)
         os.environ["AWS_ACCESS_KEY_ID"] = access_key
         os.environ["AWS_SECRET_ACCESS_KEY"] = secret_key
-        os.environ["FEAST_S3_ENDPOINT_URL"] = "http://" + minio_host
-        os.environ["S3_ENDPOINT_URL"] = "http://" + minio_host
-        os.environ["AWS_ENDPOINT_URL"] = "http://" + minio_host
+        os.environ["FEAST_S3_ENDPOINT_URL"] = "http://" + seaweedfs_host
+        os.environ["S3_ENDPOINT_URL"] = "http://" + seaweedfs_host
+        os.environ["AWS_ENDPOINT_URL"] = "http://" + seaweedfs_host
         store = FeatureStore(repo_path=".")
     except ValidationError as e:
         raise FeastConfigError(e, config_path)
@@ -31,7 +32,7 @@ def init_feature_store(
 
 
 def get_features(
-    minio_host: str,
+    seaweedfs_host: str,
     access_key: str,
     secret_key: str,
     bucket_name: str,
@@ -41,7 +42,7 @@ def get_features(
     data_output: str,
 ):
     store = init_feature_store(
-        minio_host, access_key, secret_key, bucket_name, file_name
+        seaweedfs_host, access_key, secret_key, bucket_name, file_name
     )
     print("Feature store initialized")
     feature_list = feature_list.split(",")
@@ -63,15 +64,15 @@ def get_features(
 def main():
     # Set up argument parsing
     parser = argparse.ArgumentParser(description="Retrieve features from Feast")
-    parser.add_argument("--minio_host", type=str, required=True, help="Minio host URL")
+    parser.add_argument("--seaweedfs_host", type=str, required=True, help="SeaweedFS host URL")
     parser.add_argument(
-        "--access_key", type=str, required=True, help="Minio access key"
+        "--access_key", type=str, required=True, help="SeaweedFS access key"
     )
     parser.add_argument(
-        "--secret_key", type=str, required=True, help="Minio secret key"
+        "--secret_key", type=str, required=True, help="SeaweedFS secret key"
     )
     parser.add_argument(
-        "--bucket_name", type=str, required=True, help="Minio bucket name"
+        "--bucket_name", type=str, required=True, help="SeaweedFS bucket name"
     )
     parser.add_argument(
         "--file_name", type=str, required=True, help="File name to download"
@@ -89,7 +90,7 @@ def main():
 
     # Call the get_features function with parsed arguments
     get_features(
-        minio_host=args.minio_host,
+        seaweedfs_host=args.seaweedfs_host,
         access_key=args.access_key,
         secret_key=args.secret_key,
         bucket_name=args.bucket_name,

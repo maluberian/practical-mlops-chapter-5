@@ -1,7 +1,7 @@
 name: Model Inference
 description: Run model inference after retrieving the model from MLflow
 inputs:
-- name: minio_host
+- name: seaweedfs_host
   type: String
 - name: access_key
   type: String
@@ -28,8 +28,8 @@ implementation:
     command:
     - python3
     - /app/src/run_inference/run_inference.py
-    - --minio_host
-    - {inputValue: minio_host}
+    - --seaweedfs_host
+    - {inputValue: seaweedfs_host}
     - --access_key
     - {inputValue: access_key}
     - --secret_key

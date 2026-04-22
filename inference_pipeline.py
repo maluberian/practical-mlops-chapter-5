@@ -23,7 +23,7 @@ write_data_op = kfp.components.load_component_from_file(
     description="A Kubeflow pipeline to classify income categories using KFP v2",
 )
 def income_classifier_pipeline(
-    minio_host: str,
+    seaweedfs_host: str,
     access_key: str,
     secret_key: str,
     entity_df_bucket: str,
@@ -40,7 +40,7 @@ def income_classifier_pipeline(
 ):
     # Fetch data task
     fetch_data_task = fetch_data_op(
-        minio_host=minio_host,
+        seaweedfs_host=seaweedfs_host,
         access_key=access_key,
         secret_key=secret_key,
         bucket_name=entity_df_bucket,
@@ -49,7 +49,7 @@ def income_classifier_pipeline(
 
     # Retrieve features task
     retrieve_features_task = retrieve_features_op(
-        minio_host=minio_host,
+        seaweedfs_host=seaweedfs_host,
         access_key=access_key,
         secret_key=secret_key,
         bucket_name=feature_store_bucket_name,
@@ -59,7 +59,7 @@ def income_classifier_pipeline(
     )
 
     run_inference_task = run_inference_op(
-        minio_host=minio_host,
+        seaweedfs_host=seaweedfs_host,
         access_key=access_key,
         secret_key=secret_key,
         model_name=model_name,
@@ -71,7 +71,7 @@ def income_classifier_pipeline(
 
     # Write data task
     write_data_task = write_data_op(
-        minio_host=minio_host,
+        seaweedfs_host=seaweedfs_host,
         access_key=access_key,
         secret_key=secret_key,
         bucket_name=output_bucket,

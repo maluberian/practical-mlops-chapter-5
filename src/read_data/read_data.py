@@ -30,7 +30,7 @@ def get_data(
     # Ensure the file will be downloaded to a temp directory
     local_temp_file = os.path.join("/tmp", file_name)
 
-    # Download the file from Minio
+    # Download the file from SeaweedFS
     print(f"Downloading {file_name} from bucket {bucket_name}...")
     client.fget_object(bucket_name, file_name, local_temp_file)
 

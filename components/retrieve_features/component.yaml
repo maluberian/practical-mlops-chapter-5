@@ -1,7 +1,7 @@
 name: Retrieve Features From Feast
-description: Retrieves Features from Feast where the feature_store.yaml is stored in MinIO
+description: Retrieves Features from Feast where the feature_store.yaml is stored in SeaweedFS
 inputs:
-- name: minio_host
+- name: seaweedfs_host
   type: String
 - name: access_key
   type: String
@@ -26,8 +26,8 @@ implementation:
     command:
     - python3
     - /app/src/retrieve_features/retrieve_features.py
-    - --minio_host
-    - {inputValue: minio_host}
+    - --seaweedfs_host
+    - {inputValue: seaweedfs_host}
     - --access_key
     - {inputValue: access_key}
     - --secret_key

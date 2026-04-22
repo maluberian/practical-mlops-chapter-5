@@ -8,13 +8,13 @@
 #    feature_list: str
 #    feature_store_bucket_name: str
 #    feature_store_config_file_name: str
-#    minio_host: str
 #    mlflow_host: str
 #    model_name: str
 #    model_stage: str
 #    model_type: str
 #    output_bucket: str
 #    output_file_name: str
+#    seaweedfs_host: str
 #    secret_key: str
 components:
   comp-model-inference:
@@ -28,8 +28,6 @@ components:
       parameters:
         access_key:
           parameterType: STRING
-        minio_host:
-          parameterType: STRING
         mlflow_host:
           parameterType: STRING
         model_name:
@@ -37,6 +35,8 @@ components:
         model_stage:
           parameterType: STRING
         model_type:
+          parameterType: STRING
+        seaweedfs_host:
           parameterType: STRING
         secret_key:
           parameterType: STRING
@@ -46,8 +46,8 @@ components:
           artifactType:
             schemaTitle: system.Dataset
             schemaVersion: 0.0.1
-  comp-read-data-from-minio:
-    executorLabel: exec-read-data-from-minio
+  comp-read-data-from-seaweedfs:
+    executorLabel: exec-read-data-from-seaweedfs
     inputDefinitions:
       parameters:
         access_key:
@@ -56,7 +56,7 @@ components:
           parameterType: STRING
         file_name:
           parameterType: STRING
-        minio_host:
+        seaweedfs_host:
           parameterType: STRING
         secret_key:
           parameterType: STRING
@@ -83,7 +83,7 @@ components:
           parameterType: STRING
         file_name:
           parameterType: STRING
-        minio_host:
+        seaweedfs_host:
           parameterType: STRING
         secret_key:
           parameterType: STRING
@@ -93,8 +93,8 @@ components:
           artifactType:
             schemaTitle: system.Dataset
             schemaVersion: 0.0.1
-  comp-write-data-to-minio:
-    executorLabel: exec-write-data-to-minio
+  comp-write-data-to-seaweedfs:
+    executorLabel: exec-write-data-to-seaweedfs
     inputDefinitions:
       artifacts:
         input_data:
@@ -108,7 +108,7 @@ components:
           parameterType: STRING
         file_name:
           parameterType: STRING
-        minio_host:
+        seaweedfs_host:
           parameterType: STRING
         secret_key:
           parameterType: STRING
@@ -119,8 +119,8 @@ deploymentSpec:
         command:
         - python3
         - /app/src/run_inference/run_inference.py
-        - --minio_host
-        - '{{$.inputs.parameters[''minio_host'']}}'
+        - --seaweedfs_host
+        - '{{$.inputs.parameters[''seaweedfs_host'']}}'
         - --access_key
         - '{{$.inputs.parameters[''access_key'']}}'
         - --secret_key
@@ -138,13 +138,13 @@ deploymentSpec:
         - --data_output
         - '{{$.outputs.artifacts[''data_output''].path}}'
         image: varunmallya/run-inference:latest
-    exec-read-data-from-minio:
+    exec-read-data-from-seaweedfs:
       container:
         command:
         - python3
         - /app/src/read_data/read_data.py
         - --minio_host
-        - '{{$.inputs.parameters[''minio_host'']}}'
+        - '{{$.inputs.parameters[''seaweedfs_host'']}}'
         - --access_key
         - '{{$.inputs.parameters[''access_key'']}}'
         - --secret_key
@@ -155,14 +155,14 @@ deploymentSpec:
         - '{{$.inputs.parameters[''file_name'']}}'
         - --data_output_path
         - '{{$.outputs.artifacts[''data_output''].path}}'
-        image: varunmallya/read-minio-data:latest
+        image: 192.168.90.10:5000/read-seaweedfs-data:latest
     exec-retrieve-features-from-feast:
       container:
         command:
         - python3
         - /app/src/retrieve_features/retrieve_features.py
-        - --minio_host
-        - '{{$.inputs.parameters[''minio_host'']}}'
+        - --seaweedfs_host
+        - '{{$.inputs.parameters[''seaweedfs_host'']}}'
         - --access_key
         - '{{$.inputs.parameters[''access_key'']}}'
         - --secret_key
@@ -178,11 +178,11 @@ deploymentSpec:
         - --data_output
         - '{{$.outputs.artifacts[''data_output''].path}}'
         image: varunmallya/retrieve-feast-features:latest
-    exec-write-data-to-minio:
+    exec-write-data-to-seaweedfs:
       container:
         args:
-        - --minio_host
-        - '{{$.inputs.parameters[''minio_host'']}}'
+        - --seaweedfs_host
+        - '{{$.inputs.parameters[''seaweedfs_host'']}}'
         - --access_key
         - '{{$.inputs.parameters[''access_key'']}}'
         - --secret_key
@@ -196,7 +196,7 @@ deploymentSpec:
         command:
         - python3
         - /app/src/write_data/write_data.py
-        image: varunmallya/write-minio-data:latest
+        image: varunmallya/write-seaweedfs-data:latest
 pipelineInfo:
   description: A Kubeflow pipeline to classify income categories using KFP v2
   name: income-classifier-pipeline
@@ -219,8 +219,6 @@ root:
           parameters:
             access_key:
               componentInputParameter: access_key
-            minio_host:
-              componentInputParameter: minio_host
             mlflow_host:
               componentInputParameter: mlflow_host
             model_name:
@@ -229,15 +227,17 @@ root:
               componentInputParameter: model_stage
             model_type:
               componentInputParameter: model_type
+            seaweedfs_host:
+              componentInputParameter: seaweedfs_host
             secret_key:
               componentInputParameter: secret_key
         taskInfo:
           name: model-inference
-      read-data-from-minio:
+      read-data-from-seaweedfs:
         cachingOptions:
           enableCache: true
         componentRef:
-          name: comp-read-data-from-minio
+          name: comp-read-data-from-seaweedfs
         inputs:
           parameters:
             access_key:
@@ -246,25 +246,25 @@ root:
               componentInputParameter: entity_df_bucket
             file_name:
               componentInputParameter: entity_df_filename
-            minio_host:
-              componentInputParameter: minio_host
+            seaweedfs_host:
+              componentInputParameter: seaweedfs_host
             secret_key:
               componentInputParameter: secret_key
         taskInfo:
-          name: read-data-from-minio
+          name: read-data-from-seaweedfs
       retrieve-features-from-feast:
         cachingOptions:
           enableCache: true
         componentRef:
           name: comp-retrieve-features-from-feast
         dependentTasks:
-        - read-data-from-minio
+        - read-data-from-seaweedfs
         inputs:
           artifacts:
             entity_df:
               taskOutputArtifact:
                 outputArtifactKey: data_output
-                producerTask: read-data-from-minio
+                producerTask: read-data-from-seaweedfs
           parameters:
             access_key:
               componentInputParameter: access_key
@@ -274,17 +274,17 @@ root:
               componentInputParameter: feature_list
             file_name:
               componentInputParameter: feature_store_config_file_name
-            minio_host:
-              componentInputParameter: minio_host
+            seaweedfs_host:
+              componentInputParameter: seaweedfs_host
             secret_key:
               componentInputParameter: secret_key
         taskInfo:
           name: retrieve-features-from-feast
-      write-data-to-minio:
+      write-data-to-seaweedfs:
         cachingOptions:
           enableCache: true
         componentRef:
-          name: comp-write-data-to-minio
+          name: comp-write-data-to-seaweedfs
         dependentTasks:
         - model-inference
         inputs:
@@ -300,12 +300,12 @@ root:
               componentInputParameter: output_bucket
             file_name:
               componentInputParameter: output_file_name
-            minio_host:
-              componentInputParameter: minio_host
+            seaweedfs_host:
+              componentInputParameter: seaweedfs_host
             secret_key:
               componentInputParameter: secret_key
         taskInfo:
-          name: write-data-to-minio
+          name: write-data-to-seaweedfs
   inputDefinitions:
     parameters:
       access_key:
@@ -320,8 +320,6 @@ root:
         parameterType: STRING
       feature_store_config_file_name:
         parameterType: STRING
-      minio_host:
-        parameterType: STRING
       mlflow_host:
         parameterType: STRING
       model_name:
@@ -334,7 +332,9 @@ root:
         parameterType: STRING
       output_file_name:
         parameterType: STRING
+      seaweedfs_host:
+        parameterType: STRING
       secret_key:
         parameterType: STRING
 schemaVersion: 2.1.0
-sdkVersion: kfp-2.9.0
+sdkVersion: kfp-2.16.0
